@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kadir — Kişisel Kontrol Paneli (Usta)</title>
+  <style>
+    :root{
+      --bg:#0b0f19; --card:#0f1720; --accent:#2e7dff; --muted:#98a0b3; --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Arial;background:var(--bg);color:#e6eef8;height:100vh;display:flex}
+    /* SIDEBAR */
+    .sidebar{width:280px;padding:24px;background:linear-gradient(180deg,#0d1320, #0b1117);border-right:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:18px}
+    .brand{font-weight:700;font-size:18px;color:var(--accent)}
+    .profile{display:flex;gap:12px;align-items:center}
+    .avatar{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ff7ab6,#7df0ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#081016}
+    .profile .meta{font-size:14px}
+    .profile .meta small{display:block;color:var(--muted);font-size:12px}
+    .menu{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    .menu button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px 12px;border-radius:8px;color:#dfe9ff;text-align:left;cursor:pointer;transition:all .18s}
+    .menu button:hover{transform:translateX(6px);border-color:var(--accent);box-shadow:0 6px 20px rgba(46,125,255,0.08)}
+    .menu .active{background:linear-gradient(90deg, rgba(46,125,255,0.12), rgba(46,125,255,0.04));border-color:var(--accent)}
+    .footer-note{margin-top:auto;font-size:12px;color:var(--muted)}
+
+    /* MAIN */
+    .main{flex:1;padding:28px;overflow:auto}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .search{display:flex;gap:8px;align-items:center}
+    .search input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:#e6eef8}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(6px)}
+    .card h3{margin:0 0 8px}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Mini browser */
+    .urlBar{display:flex;gap:8px}
+    .urlBar input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:#e6eef8}
+    .urlBar button{padding:10px 16px;border-radius:10px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+    iframe{width:100%;height:60vh;border-radius:10px;border:1px solid rgba(255,255,255,0.04);overflow:hidden}
+
+    /* Notes and tasks */
+    textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:#e6eef8}
+    .note{padding:12px;border-radius:8px;background:rgba(46,125,255,0.06);border-left:4px solid rgba(46,125,255,0.16);margin-bottom:10px}
+    .task{display:flex;justify-content:space-between;gap:8px;padding:10px;background:rgba(255,255,255,0.02);border-radius:8px;align-items:center}
+
+    /* games */
+    .game-area{display:flex;gap:12px;flex-wrap:wrap}
+    .tictactoe{display:grid;grid-template-columns:repeat(3,80px);gap:8px}
+    .cell{width:80px;height:80px;background:#081018;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
+
+    /* calculator */
+    .calc{width:260px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#081019,#0d1622)}
+    .calc .display{height:44px;background:#03050a;border-radius:6px;padding:8px;color:#fff;margin-bottom:8px;display:flex;align-items:center;justify-content:flex-end}
+    .calc .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .btn-key{padding:10px;border-radius:8px;background:#0b1220;border:none;color:#dfe9ff;cursor:pointer}
+
+    /* animations */
+    .fade{animation:fadeIn .28s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    /* responsive */
+    @media(max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}.sidebar{display:none}.main{padding:16px}}
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Kadir Panel</div>
+    <div class="profile">
+      <div class="avatar">K</div>
+      <div class="meta"><strong>Kadir</strong><small>Usta Seviye Panel</small></div>
+    </div>
+
+    <div class="menu">
+      <button class="menu-btn active" data-page="dashboard">🏠 Kontrol Paneli</button>
+      <button class="menu-btn" data-page="browser">🌐 Mini Tarayıcı</button>
+      <button class="menu-btn" data-page="notlar">📝 Not Defteri</button>
+      <button class="menu-btn" data-page="tasks">✅ Yapılacaklar</button>
+      <button class="menu-btn" data-page="files">📁 Dosyalar</button>
+      <button class="menu-btn" data-page="games">🎮 Mini Oyunlar</button>
+      <button class="menu-btn" data-page="calc">🧮 Hesap Makinesi</button>
+      <button class="menu-btn" data-page="calendar">📅 Takvim</button>
+      <button class="menu-btn" data-page="settings">⚙ Ayarlar</button>
+    </div>
+
+    <div class="footer-note">Tamamen lokal & offline çalışan demo. Kaydetmek için tarayıcı depolaması (LocalStorage) kullanılır.</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="search"><input id="quickSearch" placeholder="Hızlı arama veya komut yaz... (ör: tarayıcı aç)" /></div>
+      <div class="clock" id="clock">--:--</div>
+    </div>
+
+    <div id="pageContent" class="fade">
+      <!-- Dashboard -->
+      <section id="dashboardSection">
+        <div style="display:flex;gap:18px;align-items:center;justify-content:space-between;">
+          <div>
+            <h2>Hoş geldin, Kadir</h2>
+            <p class="muted">Usta paneline hoş geldin. Sol menüden bir bölüm seçebilirsin.</p>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="card" style="min-width:180px">
+              <h3>Hızlı Bakış</h3>
+              <div class="muted">Notlar: <span id="countNotes">0</span></div>
+              <div class="muted">Görevler: <span id="countTasks">0</span></div>
+            </div>
+            <div class="card" style="min-width:220px">
+              <h3>Sistem</h3>
+              <div class="muted">Tarayıcı: <span id="ua"></span></div>
+              <div class="muted">Dil: <span id="lang"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards" style="margin-top:20px">
+          <div class="card">
+            <h3>Mini Tarayıcı</h3>
+            <p class="muted">Hızlı erişim ile bir siteye göz at.</p>
+            <div style="margin-top:10px" class="urlBar">
+              <input id="quickUrl" placeholder="ör: example.com" />
+              <button onclick="openQuick()">Aç</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Not Defteri</h3>
+            <p class="muted">Hızlı not oluştur ve kaydet.</p>
+            <button class="menu-btn" onclick="navigate('notlar')">Not Defterine Git</button>
+          </div>
+
+          <div class="card">
+            <h3>Mini Oyunlar</h3>
+            <p class="muted">Kısa mola için oyunlar.</p>
+            <button class="menu-btn" onclick="navigate('games')">Oyunları Aç</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Browser -->
+      <section id="browserSection" style="display:none">
+        <h2>Mini Tarayıcı</h2>
+        <div class="card">
+          <div class="urlBar">
+            <input id="urlInput" placeholder="https://... veya example.com" />
+            <button onclick="goUrl()">Git</button>
+          </div>
+          <div style="margin-top:12px"><small class="muted">Not: Bazı siteler iframe içinde izin vermez (X-Frame-Options).</small></div>
+        </div>
+        <div style="margin-top:12px"><iframe id="miniFrame"></iframe></div>
+      </section>
+
+      <!-- Notes -->
+      <section id="notesSection" style="display:none">
+        <h2>Not Defteri</h2>
+        <div class="card">
+          <textarea id="noteTxt" placeholder="Yeni notunu buraya yaz... (Kaydet tuşu ile saklanır)"></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="menu-btn" onclick="saveNote()">Kaydet</button>
+            <button class="menu-btn" onclick="clearNotes()">Tümünü Sil</button>
+          </div>
+          <div id="notesList" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- Tasks -->
+      <section id="tasksSection" style="display:none">
+        <h2>Yapılacaklar</h2>
+        <div class="card">
+          <div style="display:flex;gap:8px"><input id="taskInput" placeholder="Yeni görev" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff" /><button class="menu-btn" onclick="addTask()">Ekle</button></div>
+          <div id="taskList" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- Files -->
+      <section id="filesSection" style="display:none">
+        <h2>Dosyalar</h2>
+        <div class="card">
+          <input id="fileInput" type="file" multiple />
+          <div id="fileList" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- Games -->
+      <section id="gamesSection" style="display:none">
+        <h2>Mini Oyunlar</h2>
+        <div class="card game-area">
+          <div style="min-width:240px">
+            <h3>Tic Tac Toe</h3>
+            <div id="board" class="tictactoe"></div>
+            <div style="margin-top:8px"><button class="menu-btn" onclick="resetTic()">Yeniden</button></div>
+          </div>
+
+          <div style="min-width:300px">
+            <h3>Snake (Basit)</h3>
+            <canvas id="snake" width="300" height="200" style="background:#081018;border-radius:8px;display:block"></canvas>
+            <div style="margin-top:8px"><small class="muted">Yön tuşları ile oynayın</small></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calculator -->
+      <section id="calcSection" style="display:none">
+        <h2>Hesap Makinesi</h2>
+        <div class="card">
+          <div class="calc">
+            <div id="calcDisplay" class="display">0</div>
+            <div class="keys">
+              <button class="btn-key" onclick="press('7')">7</button>
+              <button class="btn-key" onclick="press('8')">8</button>
+              <button class="btn-key" onclick="press('9')">9</button>
+              <button class="btn-key" onclick="press('/')">÷</button>
+              <button class="btn-key" onclick="press('4')">4</button>
+              <button class="btn-key" onclick="press('5')">5</button>
+              <button class="btn-key" onclick="press('6')">6</button>
+              <button class="btn-key" onclick="press('*')">×</button>
+              <button class="btn-key" onclick="press('1')">1</button>
+              <button class="btn-key" onclick="press('2')">2</button>
+              <button class="btn-key" onclick="press('3')">3</button>
+              <button class="btn-key" onclick="press('-')">−</button>
+              <button class="btn-key" onclick="press('0')">0</button>
+              <button class="btn-key" onclick="press('.')">.</button>
+              <button class="btn-key" onclick="calcResult()">=</button>
+              <button class="btn-key" onclick="press('+')">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calendar -->
+      <section id="calendarSection" style="display:none">
+        <h2>Takvim & Notlar</h2>
+        <div class="card">
+          <input type="date" id="datePick" />
+          <div style="margin-top:8px"><textarea id="dateNote" placeholder="Bu tarihe not ekle..." style="height:80px"></textarea></div>
+          <div style="margin-top:8px"><button class="menu-btn" onclick="saveDateNote()">Kaydet</button></div>
+          <div id="dateNotesList" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="settingsSection" style="display:none">
+        <h2>Ayarlar</h2>
+        <div class="card">
+          <div style="display:flex;gap:8px;align-items:center"><label>Temayı Değiştir: </label><select id="themeSel" onchange="changeTheme(this.value)"><option value="dark">Koyu</option><option value="light">Açık</option></select></div>
+          <div style="margin-top:12px"><label>Hızlı Komut: </label><input id="quickCmd" placeholder="Örn: tarayıcı aç" style="padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04)" /></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // Initial setup
+    document.getElementById('ua').textContent = navigator.userAgent.split(' ')[0] || 'Tarayıcı';
+    document.getElementById('lang').textContent = navigator.language || 'tr-TR';
+
+    // Sidebar navigation
+    document.querySelectorAll('.menu-btn').forEach(b=>b.addEventListener('click',e=>{
+      document.querySelectorAll('.menu-btn').forEach(x=>x.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      navigate(e.currentTarget.dataset.page);
+    }))
+
+    function navigate(page){
+      // hide all
+      const sections = {
+        dashboard: 'dashboardSection', browser: 'browserSection', notlar: 'notesSection', tasks: 'tasksSection', files: 'filesSection', games: 'gamesSection', calc: 'calcSection', calendar: 'calendarSection', settings: 'settingsSection'
+      }
+      Object.values(sections).forEach(id=>{ const s=document.getElementById(id); if(s) s.style.display='none'; })
+      const target = sections[page] || 'dashboardSection';
+      document.getElementById(target).style.display='block';
+    }
+
+    // Clock
+    function tick(){ const d=new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString(); }
+    setInterval(tick,1000); tick();
+
+    // Quick open
+    function openQuick(){ const v=document.getElementById('quickUrl').value; if(!v) return; let url=v; if(!/^https?:\/\//.test(url)) url='https://'+url; openMini(url); navigate('browser'); document.getElementById('urlInput').value=url; document.getElementById('miniFrame').src=url }
+    function openMini(u){ document.getElementById('miniFrame').src=u }
+    function goUrl(){ let url=document.getElementById('urlInput').value; if(!/^https?:\/\//.test(url)) url='https://'+url; openMini(url) }
+
+    // Notes (localStorage)
+    function saveNote(){ const t=document.getElementById('noteTxt').value.trim(); if(!t) return; const notes=JSON.parse(localStorage.getItem('kadir_notes')||'[]'); notes.unshift({text:t,at:new Date().toISOString()}); localStorage.setItem('kadir_notes',JSON.stringify(notes)); document.getElementById('noteTxt').value=''; loadNotes(); }
+    function loadNotes(){ const list=document.getElementById('notesList'); const notes=JSON.parse(localStorage.getItem('kadir_notes')||'[]'); document.getElementById('countNotes').textContent = notes.length; list.innerHTML = notes.map(n=>`<div class='note'><div style="font-size:12px;color:var(--muted);margin-bottom:6px">${new Date(n.at).toLocaleString()}</div><div>${escapeHtml(n.text)}</div></div>`).join('') }
+    function clearNotes(){ if(!confirm('Tüm notları silmek istiyor musun?')) return; localStorage.removeItem('kadir_notes'); loadNotes(); }
+
+    // Tasks
+    function addTask(){ const v=document.getElementById('taskInput').value.trim(); if(!v) return; const tasks=JSON.parse(localStorage.getItem('kadir_tasks')||'[]'); tasks.push({text:v,done:false}); localStorage.setItem('kadir_tasks',JSON.stringify(tasks)); document.getElementById('taskInput').value=''; loadTasks(); }
+    function loadTasks(){ const list=document.getElementById('taskList'); const tasks=JSON.parse(localStorage.getItem('kadir_tasks')||'[]'); document.getElementById('countTasks').textContent = tasks.length; list.innerHTML = tasks.map((t,i)=>`<div class='task'><span class='${t.done?'done':''}'>${escapeHtml(t.text)}</span><div><button onclick='toggleTask(${i})'>✔</button><button onclick='delTask(${i})'>🗑</button></div></div>`).join('') }
+    function toggleTask(i){ const tasks=JSON.parse(localStorage.getItem('kadir_tasks')||'[]'); tasks[i].done = !tasks[i].done; localStorage.setItem('kadir_tasks',JSON.stringify(tasks)); loadTasks(); }
+    function delTask(i){ const tasks=JSON.parse(localStorage.getItem('kadir_tasks')||'[]'); tasks.splice(i,1); localStorage.setItem('kadir_tasks',JSON.stringify(tasks)); loadTasks(); }
+
+    // Files
+    document.getElementById('fileInput').addEventListener('change',e=>{
+      const files=Array.from(e.target.files); const list=document.getElementById('fileList'); list.innerHTML=''; files.forEach(f=>{
+        const div = document.createElement('div'); div.className='note'; div.innerHTML = `<strong>${escapeHtml(f.name)}</strong> <div class='muted'>${f.type||'unknown'} • ${(f.size/1024).toFixed(1)} KB</div>`; list.appendChild(div);
+      })
+    })
+
+    // Tic Tac Toe
+    let board=[], turn='X'; function initTic(){ const b=document.getElementById('board'); b.innerHTML=''; board=Array(9).fill(''); for(let i=0;i<9;i++){ const cell=document.createElement('div'); cell.className='cell'; cell.addEventListener('click',()=>play(i,cell)); b.appendChild(cell); } }
+    function play(i,el){ if(board[i]) return; board[i]=turn; el.textContent=turn; if(checkWin()) { setTimeout(()=>alertSimple(turn+' kazandı!'),80); } turn = turn==='X'?'O':'X'; }
+    function checkWin(){ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for(const l of lines){ const [a,b,c]=l; if(board[a]&&board[a]===board[b]&&board[b]===board[c]) return true } return false }
+    function resetTic(){ initTic(); turn='X'; }
+
+    // Simple Snake
+    const canvas=document.getElementById('snake'); const ctx=canvas.getContext('2d'); let snake=[{x:5,y:5}], dir={x:1,y:0}, food={x:10,y:5}, grid=20, speed=120, snakeInterval=null;
+    function drawSnake(){ ctx.fillStyle='#03050a'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle='#2e7dff'; snake.forEach(s=>{ ctx.fillRect(s.x*grid- (grid-10)/2, s.y*grid-(grid-10)/2, grid-10, grid-10) }); ctx.fillStyle='#ff7ab6'; ctx.fillRect(food.x*grid-(grid-10)/2, food.y*grid-(grid-10)/2, grid-10, grid-10) }
+    function step(){ const head={x:snake[0].x+dir.x, y:snake[0].y+dir.y}; if(head.x<0) head.x=canvas.width/grid-1; if(head.x>=canvas.width/grid) head.x=0; if(head.y<0) head.y=canvas.height/grid-1; if(head.y>=canvas.height/grid) head.y=0; if(snake.some(s=>s.x===head.x&&s.y===head.y)){ clearInterval(snakeInterval); return } snake.unshift(head); if(head.x===food.x&&head.y===food.y){ placeFood() } else snake.pop(); drawSnake() }
+    function placeFood(){ food={x:Math.floor(Math.random()*(canvas.width/grid)), y:Math.floor(Math.random()*(canvas.height/grid))} }
+    document.addEventListener('keydown',e=>{ if(e.key.includes('Arrow')){ if(e.key==='ArrowUp') dir={x:0,y:-1}; if(e.key==='ArrowDown') dir={x:0,y:1}; if(e.key==='ArrowLeft') dir={x:-1,y:0}; if(e.key==='ArrowRight') dir={x:1,y:0}; } })
+    function startSnake(){ snake=[{x:5,y:5}]; dir={x:1,y:0}; placeFood(); if(snakeInterval) clearInterval(snakeInterval); snakeInterval=setInterval(step,speed); }
+
+    // Calculator
+    let calcExp = '';
+    function press(v){ calcExp += v; document.getElementById('calcDisplay').textContent = calcExp }
+    function calcResult(){ try{ const res = eval(calcExp); document.getElementById('calcDisplay').textContent = res; calcExp = ''+res }catch(e){ document.getElementById('calcDisplay').textContent='Hata'; calcExp=''; } }
+
+    // Calendar notes
+    function saveDateNote(){ const d=document.getElementById('datePick').value; const t=document.getElementById('dateNote').value.trim(); if(!d||!t) return; const store=JSON.parse(localStorage.getItem('kadir_date_notes')||'{}'); store[d]=store[d]||[]; store[d].push({text:t,at:new Date().toISOString()}); localStorage.setItem('kadir_date_notes',JSON.stringify(store)); loadDateNotes(); }
+    function loadDateNotes(){ const holder=document.getElementById('dateNotesList'); const store=JSON.parse(localStorage.getItem('kadir_date_notes')||'{}'); holder.innerHTML=''; for(const d in store){ holder.innerHTML += `<div class='note'><strong>${d}</strong><div style='margin-top:6px'>${store[d].map(n=>escapeHtml(n.text)).join('<hr/>')}</div></div>` } }
+
+    // Utilities
+    function escapeHtml(s){ if(!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+    function alertSimple(t){ const old = document.getElementById('simpleAlert'); if(old) old.remove(); const el = document.createElement('div'); el.id='simpleAlert'; el.style.position='fixed'; el.style.right='20px'; el.style.top='20px'; el.style.padding='12px 16px'; el.style.background='linear-gradient(90deg,#2e7dff,#7df0ff)'; el.style.color='#001'; el.style.borderRadius='10px'; el.style.boxShadow='0 8px 30px rgba(46,125,255,0.12)'; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2000);
+    }
+
+    // theme
+    function changeTheme(t){ if(t==='light'){ document.documentElement.style.setProperty('--bg','#f6f8fb'); document.documentElement.style.setProperty('--card','#ffffff'); document.documentElement.style.setProperty('--accent','#2e7dff'); document.documentElement.style.setProperty('--muted','#6b7280'); document.documentElement.style.setProperty('--glass','rgba(0,0,0,0.04)'); } else { document.documentElement.style.setProperty('--bg','#0b0f19'); document.documentElement.style.setProperty('--card','#0f1720'); document.documentElement.style.setProperty('--accent','#2e7dff'); document.documentElement.style.setProperty('--muted','#98a0b3'); document.documentElement.style.setProperty('--glass','rgba(255,255,255,0.04)'); } }
+
+    // Quick commands (search box)
+    document.getElementById('quickSearch').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value.toLowerCase(); if(v.includes('tarayıcı')||v.includes('browser')){ navigate('browser'); } else if(v.includes('not')){ navigate('notlar'); } else if(v.includes('oyun')){ navigate('games'); } else { alertSimple('Komut bulunamadı') } } })
+
+    // Persist/load states on init
+    function init(){ loadNotes(); loadTasks(); loadDateNotes(); initTic(); startSnake(); navigate('dashboard'); }
+    window.addEventListener('load',init);
+
+  </script>
+</body>
+</html>
